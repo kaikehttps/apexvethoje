@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<title>Cadê a Rafinha?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gochi+Hand&family=Nunito:wght@700;800;900&display=swap">
+<style>
+/* Layout: one full screen at a time (start → 3 illustrated scenes → carinho → prêmio); scenes keep 1000×640 art centered, HUD floats on top. Single bright look on purpose. */
+:root{
+  --ink:#1d2b45; --blue:#0b55a1; --blue-deep:#063a72; --mint:#bdee9a; --mint-deep:#4f9e2e; --night:#05305f;
+  --sun:#ffd23f; --coral:#ff7b6b; --lilac:#b9a4f0; --paper:#fffdf7; --sky:#d6ecff;
+  --f-display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --f-hand:"Gochi Hand","Comic Sans MS",cursive;
+  color-scheme:light;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--sky);color:var(--ink);font-family:var(--f-body);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--coral);outline-offset:4px}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+
+/* ---------- Abertura ---------- */
+#start{
+  padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);
+  color:#fff;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23bdee9a' opacity='.55'%3E%3Ccircle cx='30' cy='40' r='2'/%3E%3Ccircle cx='160' cy='26' r='1.5'/%3E%3Ccircle cx='96' cy='120' r='2.5'/%3E%3Ccircle cx='190' cy='170' r='1.5'/%3E%3Ccircle cx='54' cy='190' r='2'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 115%,#1b7dd0 0,var(--blue) 45%,var(--night) 100%);
+}
+.map-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-bg .trail{fill:none;stroke:var(--mint);stroke-width:5;stroke-linecap:round;stroke-dasharray:2 18;opacity:.45;animation:march 1.6s linear infinite}
+@keyframes march{to{stroke-dashoffset:-40}}
+.start-wrap{position:relative;display:grid;grid-template-areas:"title" "quest" "btn";justify-items:center;align-items:center;gap:clamp(12px,2.6vh,28px);text-align:center;width:100%;max-width:1100px}
+.title-block{grid-area:title}
+.kicker{display:inline-block;font-weight:900;font-size:clamp(12px,1.7vh,16px);letter-spacing:.32em;color:var(--mint);border:2px solid var(--mint);border-radius:999px;padding:5px 14px 5px 18px;margin-bottom:clamp(6px,1.2vh,12px)}
+h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(44px,min(11.5vw,10vh),124px);line-height:.95;color:#fff;text-shadow:0 .07em 0 var(--blue-deep),0 .14em 0 rgba(0,0,0,.25);text-wrap:balance}
+h1 em{font-style:normal;color:var(--mint);display:inline-block;transform:rotate(-4deg)}
+.quest{grid-area:quest;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,22px);width:min(560px,100%);background:#fff7e0;color:var(--ink);border-radius:20px;padding:clamp(14px,2.2vh,22px) clamp(16px,2.4vw,26px);box-shadow:0 0 0 4px #e8c98a inset,0 16px 0 rgba(0,0,0,.18);text-align:left;transform:rotate(-1.5deg)}
+.quest-tag{position:absolute;top:-16px;left:22px;background:var(--coral);color:#fff;font-family:var(--f-display);font-size:18px;letter-spacing:.14em;padding:4px 14px;border-radius:8px;transform:rotate(-3deg)}
+.quest-face{width:clamp(92px,15vh,150px);aspect-ratio:1;background:radial-gradient(circle,#ffffff 0,#e3f6d2 70%);border-radius:50%;border:4px solid var(--mint-deep);padding:6px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(3deg)}}
+.lead{margin:0;font-size:clamp(17px,2.6vh,25px);font-weight:800;line-height:1.25;text-wrap:balance}
+.lead b{color:var(--blue)}
+.stages{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;list-style:none;font-weight:900;font-size:clamp(13px,1.9vh,17px)}
+.stages li{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #e8c98a;border-radius:999px;padding:4px 12px 4px 4px;white-space:nowrap}
+.stages li span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px}
+.stages i{width:18px;border-top:3px dotted #c9a45a}
+.arcade{grid-area:btn;appearance:none;border:0;background:none;padding:0 0 14px;cursor:pointer;-webkit-touch-callout:none}
+.arcade .key{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,14px);min-width:min(78vw,320px);background:#fff;border:3px solid var(--blue-deep);border-radius:30px;padding:clamp(14px,2.2vh,24px) clamp(28px,5vw,56px) clamp(12px,2vh,18px);box-shadow:0 12px 0 var(--mint-deep),0 12px 0 3px var(--blue-deep),0 26px 34px rgba(0,0,0,.35);transition:transform .07s ease-out,box-shadow .07s ease-out;animation:glow 1.8s ease-in-out infinite}
+.arcade:active .key,.arcade.pressed .key{transform:translateY(10px);box-shadow:0 2px 0 var(--mint-deep),0 2px 0 3px var(--blue-deep),0 6px 12px rgba(0,0,0,.3)}
+@keyframes glow{0%,100%{outline:0 solid rgba(189,238,154,0)}50%{outline:10px solid rgba(189,238,154,.45)}}
+.arcade img{display:block;height:clamp(72px,13vh,140px);aspect-ratio:1404/1304;border-radius:22px;pointer-events:none}
+.legend{font-family:var(--f-display);font-size:clamp(16px,2.6vh,24px);letter-spacing:.16em;color:var(--blue);display:flex;align-items:center;gap:.5em}
+.legend::before,.legend::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--coral);animation:blinkdot 1s steps(1) infinite}
+@keyframes blinkdot{50%{opacity:.15}}
+@media (min-aspect-ratio:5/4){
+  .start-wrap{grid-template-areas:"title title" "quest btn";grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(28px,6vw,90px);max-width:1000px}
+}
+
+/* Faixa de fase */
+.level{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);text-align:center;pointer-events:none;background:var(--night);color:#fff;border:4px solid var(--mint);border-radius:22px;padding:14px 34px 16px;box-shadow:0 14px 0 rgba(0,0,0,.2);opacity:0;white-space:nowrap}
+.level small{display:block;font-weight:900;letter-spacing:.3em;font-size:clamp(13px,2vh,18px);color:var(--mint)}
+.level strong{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(28px,5.4vh,56px);line-height:1.05}
+.level.show{animation:level 1.7s ease-in-out forwards}
+@keyframes level{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+
+/* ---------- Cenários ---------- */
+#game{background:#e4f5ec;transition:background-color .7s}
+.stage{position:absolute;inset:0;overflow:hidden}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:translateX(100%);visibility:hidden;transition:transform .75s cubic-bezier(.7,0,.3,1),visibility 0s .75s}
+.scene.active{transform:none;visibility:visible;transition:transform .75s cubic-bezier(.7,0,.3,1)}
+.scene.leave{transform:translateX(-100%);visibility:visible;transition:transform .75s cubic-bezier(.7,0,.3,1)}
+.scene.instant{transition:none}
+.stage{touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.scene svg{position:absolute;left:0;top:0;display:block;transform-origin:0 0}
+.scene svg.smooth{transition:transform .45s ease-out}
+.scene svg.zoom{transition:transform 1s cubic-bezier(.55,0,.25,1)}
+.glowring{animation:ring 1s ease-in-out infinite;pointer-events:none}
+@keyframes ring{50%{opacity:.25}}
+.pan{position:absolute;top:50%;z-index:5;width:clamp(52px,9vh,76px);height:clamp(52px,9vh,76px);margin-top:calc(clamp(52px,9vh,76px) / -2);border:4px solid #fff;border-radius:50%;background:var(--blue);color:#fff;font-family:var(--f-display);font-size:clamp(30px,5vh,44px);line-height:1;cursor:pointer;box-shadow:0 6px 0 var(--blue-deep),0 10px 20px rgba(0,0,0,.2);transition:opacity .25s}
+.pan.left{left:12px}.pan.right{right:12px}
+.pan.off{opacity:0;pointer-events:none}
+.pan.pulse{animation:panPulse .8s ease-in-out infinite;background:var(--coral)}
+@keyframes panPulse{50%{transform:scale(1.18)}}
+.ref .tip{display:block;font-size:clamp(11px,1.6vh,14px);font-weight:900;color:var(--mint-deep);margin-top:2px}
+.actor{transform-box:fill-box;transform-origin:50% 100%;cursor:pointer}
+.rafa-hit{cursor:pointer}
+.face .ec{display:none}
+.face.closed .eo{display:none}
+.face.closed .ec{display:inline}
+.ear{transform-box:fill-box;transform-origin:50% 100%}
+.hint .ear-l{animation:twitch 1.5s ease-in-out infinite}
+.hint .ear-r{animation:twitch 1.5s ease-in-out .2s infinite}
+@keyframes twitch{0%,62%,100%{transform:none}70%{transform:rotate(-18deg)}78%{transform:rotate(7deg)}86%{transform:rotate(-12deg)}}
+.rafa.found{animation:hop .55s ease-out}
+@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-10%) scale(1.06)}65%{transform:scale(1.04,.96)}}
+.boing{animation:boing .6s ease-out}
+@keyframes boing{0%,100%{transform:none}25%{transform:translateY(-16%) scale(.94,1.08)}55%{transform:scale(1.12,.86)}78%{transform:translateY(-4%)}}
+.wiggle{animation:wiggle .6s ease-in-out}
+@keyframes wiggle{0%,100%{transform:none}20%{transform:rotate(-10deg)}45%{transform:rotate(9deg)}70%{transform:rotate(-6deg)}}
+.puff{animation:puff .6s ease-out}
+@keyframes puff{0%,100%{transform:none}35%{transform:scale(1.22)}60%{transform:scale(.92)}}
+.tailwag{transform-box:fill-box;transform-origin:0% 100%;animation:wag 2.6s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.leaf{transform-box:fill-box;transform-origin:0% 50%;animation:leaf 3.2s ease-in-out infinite}
+@keyframes leaf{0%,100%{transform:rotate(var(--r0))}50%{transform:rotate(calc(var(--r0) + 7deg))}}
+.curtain{transform-box:fill-box;transform-origin:50% 0%;animation:curtain 4s ease-in-out infinite}
+.curtain.c2{animation-delay:-2s}
+@keyframes curtain{0%,100%{transform:skewX(0)}50%{transform:skewX(3deg)}}
+.rays{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{animation:drift 30s linear infinite alternate}
+@keyframes drift{to{transform:translateX(120px)}}
+.zzz text{animation:zzz 2.4s ease-out infinite;opacity:0}
+.zzz text:nth-child(2){animation-delay:.8s}.zzz text:nth-child(3){animation-delay:1.6s}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(-24px,-40px)}}
+.wing{transform-box:fill-box;transform-origin:100% 50%;animation:flap .3s ease-in-out infinite alternate}
+.wing.w2{transform-origin:0% 50%}
+@keyframes flap{to{transform:scaleX(.3)}}
+.fly{animation:fly 9s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0)}25%{transform:translate(60px,-30px)}50%{transform:translate(120px,10px)}75%{transform:translate(50px,30px)}}
+.paw-print{opacity:0;animation:pawIn .28s ease-out forwards}
+@keyframes pawIn{from{opacity:0;transform:scale(.4)}to{opacity:.85;transform:none}}
+.paw-print{transform-box:fill-box;transform-origin:50% 50%}
+.spark{animation:spark .7s ease-out forwards}
+@keyframes spark{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+.bubble{animation:bubble 1.5s ease-out forwards;pointer-events:none}
+@keyframes bubble{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+
+.hud{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;pointer-events:none}
+.ref{display:flex;align-items:center;gap:10px;background:rgba(255,253,247,.94);border-radius:999px;padding:5px 18px 5px 5px;box-shadow:0 6px 18px rgba(29,43,69,.16)}
+.ref svg{width:clamp(46px,7vh,64px);height:clamp(46px,7vh,64px);border-radius:50%;background:#e9f7dd;border:3px solid var(--mint-deep);padding:3px}
+.ref small{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5b6a86}
+.ref strong{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(18px,2.6vh,26px);line-height:1}
+.progress{font-family:var(--f-display);font-size:clamp(20px,3vh,30px);background:var(--blue);color:#fff;border-radius:999px;padding:8px 20px;box-shadow:0 5px 0 var(--blue-deep);font-variant-numeric:tabular-nums}
+.toast{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;background:var(--ink);color:#fff;font-weight:900;font-size:clamp(16px,2.4vh,22px);padding:10px 22px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.toast.off{opacity:0}
+.pop{position:absolute;left:50%;top:22%;z-index:6;transform:translate(-50%,-50%) scale(0);font-family:var(--f-display);font-size:clamp(48px,10vh,110px);color:#fff;-webkit-text-stroke:3px var(--blue-deep);text-shadow:0 8px 0 var(--blue-deep);pointer-events:none;white-space:nowrap}
+.pop.show{animation:pop 1.3s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-70%) scale(.9) rotate(-3deg)}}
+.restart{position:absolute;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:7;border:0;background:rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;color:#41506b;opacity:.55;cursor:pointer}
+.restart:hover{opacity:1}
+
+.ficha{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(29,43,69,.35);padding-inline:16px}
+.ficha-card{width:min(440px,100%);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px rgba(29,43,69,.35);animation:cardIn .45s cubic-bezier(.3,1.5,.5,1);position:relative}
+@keyframes cardIn{from{transform:translateY(40px) rotate(4deg) scale(.8);opacity:0}}
+.ficha-head{background:var(--blue);color:#fff;font-weight:900;letter-spacing:.12em;font-size:14px;padding:12px 18px;display:flex;justify-content:space-between}
+.ficha-body{display:flex;gap:16px;padding:18px;align-items:center}
+.ficha-body svg{width:120px;height:120px;border-radius:14px;background:#e9f7dd;border:4px solid var(--mint-deep);padding:6px;flex:none}
+.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16px;min-width:0}
+.ficha dt{font-weight:800;color:#6a7894;font-size:13px;text-transform:uppercase;letter-spacing:.06em;align-self:center}
+.ficha dd{margin:0;font-weight:900}
+.ficha dd.name{font-family:var(--f-display);font-weight:400;font-size:28px;color:var(--blue-deep)}
+.stamp{position:absolute;right:14px;bottom:12px;font-family:var(--f-display);color:var(--mint-deep);border:4px solid var(--mint-deep);border-radius:10px;padding:2px 10px;font-size:20px;transform:rotate(-10deg);animation:stamp .4s .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{from{transform:rotate(-10deg) scale(2.2);opacity:0}}
+
+/* ---------- Carinho ---------- */
+#pet{flex-direction:column;gap:clamp(8px,2vh,20px);text-align:center;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);background:radial-gradient(circle at 50% 55%,#fff7da 0,#ffe48f 48%,#ffc94a 100%)}
+#pet h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(28px,min(7vw,5.6vh),60px);line-height:1.05;color:var(--blue-deep);text-wrap:balance}
+#petMsg{margin:0;min-height:1.3em;font-weight:900;font-size:clamp(18px,2.8vh,28px);color:#7a4b00}
+.pet-face{position:relative;width:min(84vw,52vh);aspect-ratio:1;max-width:100%;touch-action:none;cursor:grab}
+.pet-face:active{cursor:grabbing}
+.pet-svg{width:100%;height:100%;display:block;transition:transform .75s cubic-bezier(.6,0,.4,1),filter .75s}
+.purr .pet-svg{animation:purr .09s linear infinite}
+@keyframes purr{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
+.nuzzle .pet-svg{animation:none;transform:scale(2.6) translateY(6%)}
+.hearts{display:flex;gap:clamp(10px,2vw,18px)}
+.hearts svg{width:clamp(44px,7vh,68px);height:auto}
+.hearts path{fill:#fff;stroke:var(--coral);stroke-width:6;transition:fill .2s}
+.hearts .on path{fill:var(--coral)}
+.hearts .on{animation:heartPop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes heartPop{50%{transform:scale(1.4)}}
+.mini-heart{position:fixed;z-index:9;pointer-events:none;font-size:28px;animation:mini 0.9s ease-out forwards}
+@keyframes mini{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(-50%,-160%) scale(1.2)}}
+.purr-text{position:absolute;right:-4%;top:8%;font-family:var(--f-display);font-size:clamp(22px,4vh,40px);color:var(--coral);opacity:0;transform:rotate(12deg);pointer-events:none}
+.purr .purr-text{animation:rrr 1.2s ease-in-out infinite}
+@keyframes rrr{0%,100%{opacity:.2;transform:rotate(12deg) scale(.95)}50%{opacity:1;transform:rotate(8deg) scale(1.1)}}
+.closeup-cap{position:fixed;left:50%;bottom:calc(8% + env(safe-area-inset-bottom,0px));z-index:11;transform:translateX(-50%) rotate(-3deg);background:#fff;padding:10px 26px;border-radius:999px;font-family:var(--f-display);font-size:clamp(24px,4.4vh,44px);color:var(--coral);white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+
+/* ---------- Prêmio ---------- */
+#prize{flex-direction:column;gap:clamp(8px,2vh,22px);text-align:center;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);background:radial-gradient(circle at 50% 32%,#fff5c8 0,#ffd23f 58%,#f2ad16 100%)}
+.bombom{width:min(66vw,34vh);height:auto;animation:float 2.2s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(138,90,6,.35))}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(5deg)}}
+#prize h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(36px,min(8.4vw,8.6vh),96px);line-height:1;color:var(--blue-deep);text-shadow:0 .06em 0 #fff;text-wrap:balance;max-width:16ch}
+#prize p{margin:0;font-size:clamp(18px,3vh,30px);font-weight:900;max-width:30ch;line-height:1.25;text-wrap:balance}
+#prize .time{font-size:clamp(14px,2vh,18px);font-weight:800;color:#7a4b00;font-variant-numeric:tabular-nums}
+.next{appearance:none;border:0;cursor:pointer;margin-top:clamp(4px,1vh,12px);background:var(--blue);color:#fff;font-family:var(--f-display);font-size:clamp(20px,3.2vh,30px);padding:14px 38px;border-radius:999px;box-shadow:0 8px 0 var(--blue-deep);transition:transform .07s,box-shadow .07s}
+.next:active{transform:translateY(6px);box-shadow:0 2px 0 var(--blue-deep)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hc"><ellipse rx="67" ry="55"/></clipPath></defs></svg>
+
+<section id="start" class="screen">
+  <svg class="map-bg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path class="trail" d="M-20 560 C120 520 160 600 280 560 S420 470 520 520 S700 610 820 540 S960 420 1040 460"/>
+    <path class="trail" d="M-20 120 C100 160 200 60 320 100 S520 180 640 110 S860 40 1040 90"/>
+  </svg>
+  <div class="start-wrap">
+    <div class="title-block"><span class="kicker">UMA AVENTURA APEXVET</span><h1>Cadê a <em>Rafinha?</em></h1></div>
+    <div class="quest">
+      <div class="quest-tag">MISSÃO</div>
+      <svg class="quest-face mini-rafa" viewBox="-98 -100 196 158" role="img" aria-label="Rafinha"></svg>
+      <p class="lead">Guarda bem essa carinha. Você consegue encontrar a <b>Rafinha</b> 3 vezes?</p>
+      <ol class="stages"><li><span>1</span>Casa</li><i></i><li><span>2</span>Clínica</li><i></i><li><span>3</span>Quintal</li></ol>
+    </div>
+    <button id="startBtn" class="arcade" aria-label="Começar o jogo">
+      <span class="key">
+        <img src="data:image/png;base64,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" alt="ApexVet">
+        <span class="legend">APERTE START</span>
+      </span>
+    </button>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="stage" id="stage"></div>
+  <div class="hud">
+    <div class="ref"><svg class="mini-rafa" viewBox="-98 -100 196 158" aria-hidden="true"></svg><div><small>Procure a</small><strong>Rafinha</strong></div></div>
+    <div class="progress" id="progress">🐾 1/3</div>
+  </div>
+  <div class="toast" id="toast">Arraste para os lados e explore ↔</div>
+  <button class="pan left off" id="panL" type="button" aria-label="Ver à esquerda">‹</button>
+  <button class="pan right" id="panR" type="button" aria-label="Ver à direita">›</button>
+  <div class="pop" id="pop">Achou!</div>
+  <div class="level" id="level"><small id="levelNum">FASE 1 DE 3</small><strong id="levelName">A sala de casa</strong></div>
+  <div class="ficha" id="ficha" hidden>
+    <div class="ficha-card">
+      <div class="ficha-head"><span>FICHA DO PACIENTE</span><span>Nº 0003</span></div>
+      <div class="ficha-body">
+        <svg class="mini-rafa" viewBox="-98 -100 196 158" aria-hidden="true"></svg>
+        <dl><dt>Nome</dt><dd class="name">Rafinha</dd><dt>Espécie</dt><dd>Felina</dd><dt>Pelagem</dt><dd>Tigrada marrom</dd><dt>Olhos</dt><dd>Verde-claros</dd></dl>
+      </div>
+      <div class="stamp">ACHADA!</div>
+    </div>
+  </div>
+  <button class="restart" id="restart1" type="button">↺ recomeçar</button>
+</section>
+
+<section id="pet" class="screen" hidden>
+  <h2>Achou! Agora faz um carinho na Rafinha.</h2>
+  <div class="pet-face" id="petFace" aria-label="Rafinha: deslize o dedo na cabeça dela">
+    <svg class="pet-svg" id="petSvg" viewBox="-122 -112 244 236"></svg>
+    <div class="purr-text">rrrrr…</div>
+  </div>
+  <div class="hearts" id="hearts"></div>
+  <p id="petMsg">Deslize o dedo na cabecinha dela</p>
+  <button class="restart" id="restart2" type="button">↺ recomeçar</button>
+</section>
+<div class="closeup-cap" id="closeupCap" hidden>Beijinho de focinho! 💕</div>
+
+<section id="prize" class="screen" hidden>
+  <svg class="bombom" viewBox="0 0 320 190" aria-hidden="true">
+    <defs>
+      <radialGradient id="gold" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff7cf"/><stop offset=".3" stop-color="#ffd84f"/><stop offset=".72" stop-color="#e3a31a"/><stop offset="1" stop-color="#a56c08"/></radialGradient>
+      <linearGradient id="goldT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#e9ad22"/><stop offset="1" stop-color="#b47a0c"/></linearGradient>
+    </defs>
+    <path d="M100 95 L22 38 Q34 70 26 95 Q34 120 22 152 Z" fill="url(#goldT)" stroke="#8a5a06" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M100 95 L48 60 M100 95 L44 95 M100 95 L48 130" stroke="#fff3b0" stroke-width="3" opacity=".7"/>
+    <path d="M220 95 L298 38 Q286 70 294 95 Q286 120 298 152 Z" fill="url(#goldT)" stroke="#8a5a06" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M220 95 L272 60 M220 95 L276 95 M220 95 L272 130" stroke="#fff3b0" stroke-width="3" opacity=".7"/>
+    <ellipse cx="160" cy="95" rx="78" ry="70" fill="url(#gold)" stroke="#8a5a06" stroke-width="6"/>
+    <path d="M110 70 L150 52 L190 66 M100 104 L138 92 L176 110 L214 96 M122 140 L160 128 L196 146" stroke="#fff4c0" stroke-width="3" fill="none" opacity=".55" stroke-linejoin="round"/>
+    <ellipse cx="132" cy="62" rx="22" ry="11" fill="#fff" opacity=".7" transform="rotate(-28 132 62)"/>
+  </svg>
+  <h2>Você ganhou um Ouro Branco! 🍫</h2>
+  <p>Mostre esta tela à equipe da ApexVet para receber seu bombom.</p>
+  <div class="time" id="time"></div>
+  <button class="next" id="nextBtn" type="button">Próximo jogador</button>
+</section>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const O = '#33281f';
+
+/* ---------- Gatos ---------- */
+const RAFA  = {fur:'#8f806d', stripe:'#3e3128', muzzle:'#efe5d3', earIn:'#f2b6ad', eye:'#cfe3a2', nose:'#ec958c', whisker:'#fffaf0', tabby:true, tongue:true};
+const BLACK = {fur:'#2d2a33', muzzle:'#423d49', earIn:'#7a5c6a', eye:'#f6d34a', nose:'#5a4650', whisker:'#d8d3cc'};
+const WHITE = {fur:'#fbf8f2', muzzle:'#ffffff', earIn:'#f4b9c0', eye:'#8fc9f0', nose:'#f4a7b0', whisker:'#b9b2a8'};
+const ORANGE= {fur:'#f2a24f', stripe:'#c7712a', muzzle:'#fbe3c4', earIn:'#f6b6a6', eye:'#e9c45a', nose:'#e98f86', whisker:'#fffaf0', closed:true};
+const GREY  = {fur:'#a7afb9', muzzle:'#dde1e6', earIn:'#e9b9b5', eye:'#f3c24f', nose:'#d98f95', whisker:'#f7f7f7'};
+const CALICO= {fur:'#fbf7ef', muzzle:'#ffffff', earIn:'#f4b9c0', eye:'#f0b84a', nose:'#f4a7b0', whisker:'#b9b2a8',
+  patch:'<path d="M-70 -4 C-66 -40 -40 -62 -10 -58 C-18 -34 -36 -12 -70 -4Z" fill="#f0a050"/><path d="M70 -8 C66 -44 40 -62 12 -58 C22 -36 42 -20 70 -8Z" fill="#3a3333"/>'};
+
+function face(p){
+  const ear = `<path d="M-62 -14 C-66 -52 -60 -82 -48 -94 C-32 -78 -20 -64 -10 -52Z" fill="${p.fur}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><path d="M-52 -26 C-54 -52 -50 -70 -46 -80 C-37 -69 -30 -61 -24 -52Z" fill="${p.earIn}"/>`;
+  const eye = x => `<ellipse cx="${x}" cy="-6" rx="15" ry="13.5" fill="${p.eye}" stroke="${O}" stroke-width="3.5"/><ellipse cx="${x}" cy="-6" rx="4.6" ry="11" fill="#1b1714"/><circle cx="${x+5}" cy="-11" r="3.4" fill="#fff"/>`;
+  const shut = x => `<path d="M${x-15} -4 Q${x} -16 ${x+15} -4" stroke="${O}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const tabby = p.tabby ? `<g stroke="${p.stripe}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-24 -52 L-15 -32 L-5 -46 L0 -36 L5 -46 L15 -32 L24 -52" stroke-width="5.5"/>
+      <path d="M-9 -58 L-7 -49 M9 -58 L7 -49" stroke-width="4"/>
+      <path d="M-70 -2 L-52 0 M-69 12 L-50 11 M70 -2 L52 0 M69 12 L50 11 M-44 -28 Q-30 -34 -16 -28 M44 -28 Q30 -34 16 -28 M-41 -3 L-50 5 M41 -3 L50 5" stroke-width="4"/>
+    </g>` : (p.stripe ? `<path d="M-10 -56 L-8 -40 M0 -58 L0 -40 M10 -56 L8 -40" stroke="${p.stripe}" stroke-width="5" stroke-linecap="round"/>` : '');
+  const tongue = p.tongue ? `<path d="M-6.5 31 C-7 44 7 44 6.5 31Z" fill="#f2808d" stroke="${O}" stroke-width="2.2"/>` : '';
+  return `<g class="face${p.closed ? ' closed' : ''}">
+    <g class="ear ear-l">${ear}</g><g transform="scale(-1 1)"><g class="ear ear-r">${ear}</g></g>
+    <ellipse rx="70" ry="58" fill="${p.fur}" stroke="${O}" stroke-width="5"/>
+    ${p.patch ? `<g clip-path="url(#hc)">${p.patch}</g>` : ''}
+    ${tabby}
+    <path d="M-34 22 C-34 8 -14 4 0 10 C14 4 34 8 34 22 C34 42 16 53 0 53 C-16 53 -34 42 -34 22Z" fill="${p.muzzle}"/>
+    <g class="eo">${eye(-27)}${eye(27)}</g><g class="ec">${shut(-27)}${shut(27)}</g>
+    ${tongue}
+    <path d="M-9 12 L9 12 L0 22Z" fill="${p.nose}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M0 22 L0 28 Q-8 36 -16 30 M0 28 Q8 36 16 30" stroke="${O}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g stroke="${p.whisker}" stroke-width="2" stroke-linecap="round" opacity=".9">
+      <path d="M-30 24 L-92 14 M-30 29 L-94 30 M-30 34 L-88 46 M30 24 L92 14 M30 29 L94 30 M30 34 L88 46"/>
+    </g>
+  </g>`;
+}
+function catSit(p){
+  const tail = 'M46 172 C112 184 142 120 112 78';
+  return `<g class="tailwag"><path d="${tail}" stroke="${O}" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${tail}" stroke="${p.fur}" stroke-width="16" fill="none" stroke-linecap="round"/></g>
+    <ellipse cy="120" rx="64" ry="78" fill="${p.fur}" stroke="${O}" stroke-width="5"/>
+    <ellipse cy="108" rx="32" ry="46" fill="${p.muzzle}"/>
+    ${p.patch ? `<ellipse cx="34" cy="140" rx="26" ry="30" fill="#f0a050"/><ellipse cx="-38" cy="150" rx="18" ry="22" fill="#3a3333"/>` : ''}
+    <ellipse cx="-25" cy="194" rx="21" ry="12" fill="${p.fur}" stroke="${O}" stroke-width="4"/>
+    <ellipse cx="25" cy="194" rx="21" ry="12" fill="${p.fur}" stroke="${O}" stroke-width="4"/>
+    ${face(p)}`;
+}
+function catSleep(p){
+  const tail = 'M140 46 C150 86 60 100 -30 84';
+  return `<ellipse cx="30" cy="30" rx="120" ry="58" fill="${p.fur}" stroke="${O}" stroke-width="5"/>
+    <path d="M10 -22 Q22 12 10 44 M50 -26 Q62 10 50 52 M90 -16 Q100 16 90 46" stroke="${p.stripe}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="${tail}" stroke="${O}" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${tail}" stroke="${p.fur}" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <g transform="translate(-72 12) rotate(-12) scale(.8)">${face(p)}</g>
+    <g class="zzz" font-family="Bagel Fat One, sans-serif" fill="#1f6fd1"><text x="-60" y="-70" font-size="30">z</text><text x="-40" y="-90" font-size="38">z</text><text x="-14" y="-112" font-size="46">Z</text></g>`;
+}
+const actor = (x, y, s, cls, inner, extra = '') =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><g class="actor ${cls}" ${extra}>${inner}</g></g>`;
+const paw = '<ellipse cy="8" rx="14" ry="11"/><circle cx="-14" cy="-8" r="6"/><circle cx="-5" cy="-17" r="6"/><circle cx="5" cy="-17" r="6"/><circle cx="14" cy="-8" r="6"/>';
+const frontPaw = (x, y, s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="17" ry="11" fill="${RAFA.fur}" stroke="${O}" stroke-width="4"/><path d="M-5 -2 V6 M5 -2 V6" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/></g>`;
+const WW = 2000, WH = 640;
+const SVG = (label, inner) => `<svg viewBox="0 0 ${WW} ${WH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${inner}</svg>`;
+
+/* Outros gatos escondidos: cores lisas e bem diferentes. A Rafinha é a única tigrada. */
+const LOOK = [
+  {fur:'#fbf8f2', muzzle:'#ffffff', earIn:'#f4b9c0', eye:'#8fc9f0', nose:'#f4a7b0', whisker:'#b9b2a8'},
+  {fur:'#f2a24f', stripe:'#c7712a', muzzle:'#fbe3c4', earIn:'#f6b6a6', eye:'#e9c45a', nose:'#e98f86', whisker:'#fffaf0'},
+  {fur:'#a7afb9', muzzle:'#dde1e6', earIn:'#e9b9b5', eye:'#f3c24f', nose:'#d98f95', whisker:'#f7f7f7'},
+  {fur:'#f3e6cf', muzzle:'#6b4f3f', earIn:'#8a6a58', eye:'#7fb8ee', nose:'#4a3328', whisker:'#fffaf0'}
+];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const REACTS = ['boing', 'wiggle', 'puff'];
+const POOL = [...LOOK, BLACK, CALICO];
+
+/* Quem fica em cada esconderijo: a Rafinha, sósias e um vazio, sorteados a cada partida */
+function occupants(n){
+  const looks = shuffle(POOL);
+  const list = [{t:'rafa'}];
+  for (let k = 0; k < n - 2; k++) list.push({t:'cat', p:looks[k]});
+  list.push({t:'empty'});
+  return shuffle(list);
+}
+/* Desenha o rosto de quem está escondido. ax/ay/k = posição e escala do esconderijo; lx/ly/hs = posição e escala do rosto dentro dele. */
+function occ(ctx, o, ax, ay, k, lx, ly, hs){
+  if (o.t === 'empty') return '';
+  hs *= .82;
+  const hx = Math.round(ax + lx*k), hy = Math.round(ay + ly*k);
+  const inner = `<g transform="translate(${lx} ${ly}) scale(${hs})">`;
+  if (o.t === 'rafa'){
+    ctx.rp = {x:hx, y:hy, r:Math.round(78*hs*k)};
+    return `${inner}<g class="actor rafa">${face(RAFA)}</g></g>`;
+  }
+  return `${inner}<g class="actor cat" data-react="${REACTS[Math.floor(Math.random()*3)]}" data-bx="${hx}" data-by="${Math.round(hy - 70*hs*k)}">${face(o.p)}</g></g>`;
+}
+const furOf = o => o.t === 'rafa' ? RAFA.fur : o.p.fur;
+const pawsOf = (o, y, s = 1) => o.t === 'empty' ? '' :
+  [-26, 26].map(x => `<g transform="translate(${x*s} ${y}) scale(${s})"><ellipse rx="17" ry="11" fill="${furOf(o)}" stroke="${O}" stroke-width="4"/><path d="M-5 -2 V6 M5 -2 V6" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/></g>`).join('');
+
+/* ---------- Esconderijos ---------- */
+function box(ctx, x, y, k, o){ // y = topo da frente da caixa
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <path d="M-110 2 L-98 -38 H98 L110 2Z" fill="#9c6c37" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-98 -38 L-72 -114 H72 L98 -38Z" fill="#d8a866" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    ${occ(ctx, o, x, y, k, 0, -58, .8)}
+    ${o.t === 'empty' ? `<circle cx="30" cy="-14" r="22" fill="#ff7b6b" stroke="${O}" stroke-width="4"/><path d="M12 -20 Q30 -2 48 -20" stroke="#fff" stroke-width="4" fill="none"/>` : ''}
+    <rect x="-120" y="0" width="240" height="160" rx="6" fill="#dba660" stroke="${O}" stroke-width="5"/>
+    <path d="M-118 2 L-174 42 L-150 78 L-114 22Z" fill="#c99350" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M118 2 L174 42 L150 78 L114 22Z" fill="#c99350" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="-18" y="2" width="36" height="156" fill="#ecc78f" opacity=".75"/>
+    <g transform="translate(-70 96)" fill="#a5763f" opacity=".5">${paw}</g>
+    ${pawsOf(o, 2)}
+  </g>`;
+}
+function basket(ctx, x, y, k, o){ // y = borda do cesto
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse rx="76" ry="18" fill="#7a5530" stroke="${O}" stroke-width="5"/>
+    ${occ(ctx, o, x, y, k, 0, -46, .62)}
+    <path d="M-80 -6 C-90 -40 -40 -34 -34 -6 Z" fill="#ff9fb8" stroke="${O}" stroke-width="4"/>
+    <path d="M80 -4 C92 -44 46 -40 38 -4 Z" fill="#7fc8f5" stroke="${O}" stroke-width="4"/>
+    ${o.t === 'empty' ? `<path d="M-40 -4 C-30 -46 30 -46 40 -4Z" fill="#ffd23f" stroke="${O}" stroke-width="4"/>` : ''}
+    <path d="M-78 0 L-62 110 H62 L78 0Z" fill="#d9a35a" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-74 30 H74 M-70 60 H70 M-66 88 H66 M-40 0 L-34 110 M0 0 V110 M40 0 L34 110" stroke="#a9773a" stroke-width="4"/>
+    <rect x="-82" y="-8" width="164" height="16" rx="8" fill="#c48d48" stroke="${O}" stroke-width="5"/>
+  </g>`;
+}
+function cubby(ctx, x, y, k, o){ // nicho de estante, centro do nicho
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <rect x="-58" y="-40" width="116" height="78" fill="#6b4a2e"/>
+    ${occ(ctx, o, x, y, k, 0, 6, .5)}
+    ${o.t === 'empty' ? `<rect x="-44" y="-10" width="22" height="48" fill="#ff7b6b" stroke="${O}" stroke-width="3"/><rect x="-20" y="-2" width="18" height="40" fill="#bdee9a" stroke="${O}" stroke-width="3"/><rect x="0" y="-16" width="24" height="54" fill="#7fc8f5" stroke="${O}" stroke-width="3"/>` : ''}
+    <rect x="-64" y="36" width="128" height="10" fill="#c98f5a" stroke="${O}" stroke-width="4"/>
+  </g>`;
+}
+function tableCloth(ctx, x, y, k, o){ // y = chão
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <path d="M-130 -60 V0 M130 -60 V0" stroke="#8a5a32" stroke-width="12" stroke-linecap="round"/>
+    ${o.t === 'empty' ? `<ellipse cx="20" cy="-8" rx="34" ry="10" fill="#0b55a1" stroke="${O}" stroke-width="4"/>` : ''}
+    ${occ(ctx, o, x, y, k, -10, -26, .55)}
+    <rect x="-160" y="-182" width="320" height="18" rx="6" fill="#b5794a" stroke="${O}" stroke-width="5"/>
+    <path d="M-164 -172 H164 L170 -64 Q150 -48 130 -62 Q110 -48 90 -62 Q70 -48 50 -62 Q30 -48 10 -62 Q-10 -48 -30 -62 Q-50 -48 -70 -62 Q-90 -48 -110 -62 Q-130 -48 -150 -62 Q-162 -54 -170 -64Z" fill="#ff8a78" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-120 -172 V-62 M-60 -172 V-56 M0 -172 V-56 M60 -172 V-56 M120 -172 V-62" stroke="#fff" stroke-width="10" opacity=".55"/>
+    <path d="M-40 -182 C-40 -230 40 -230 40 -182" fill="#bdee9a" stroke="${O}" stroke-width="4"/>
+  </g>`;
+}
+function carrier(ctx, x, y, k, o, col, dark){ // y = topo da caixa de transporte
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <path d="M-60 4 q60 -58 120 0" stroke="${O}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <rect x="-110" y="0" width="220" height="172" rx="30" fill="${col}" stroke="${O}" stroke-width="5"/>
+    <path d="M-88 30v44M-72 30v44M72 30v44M88 30v44" stroke="${dark}" stroke-width="6" stroke-linecap="round"/>
+    <rect x="-62" y="22" width="124" height="132" rx="20" fill="#2d2440" stroke="${O}" stroke-width="4"/>
+    ${o.t === 'empty' ? `<path d="M-50 150 Q-20 110 10 140 Q30 110 52 150Z" fill="#f39cba" stroke="${O}" stroke-width="3"/>` : ''}
+    ${occ(ctx, o, x, y, k, 0, 78, .66)}
+    ${pawsOf(o, 148, .85)}
+    <g fill="none" stroke="${dark}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-62 26 L-128 48 L-128 144 L-62 154Z"/><path d="M-106 42V148M-84 34V150"/></g>
+  </g>`;
+}
+function bush(ctx, x, y, k, o){ // centro do arbusto
+  let leaves = '';
+  [-25, 0, 22, 48, 72, 90, 108, 132, 158, 180, 205].forEach((a, i) => {
+    const rad = a * Math.PI / 180, ax = 46 * Math.cos(rad), ay = 34 * Math.sin(rad);
+    leaves += `<g transform="translate(${ax.toFixed(1)} ${ay.toFixed(1)})"><path class="leaf" style="--r0:${a}deg;animation-delay:${-i*0.37}s" d="M0 0 C16 -22 50 -22 70 0 C50 22 16 22 0 0Z" fill="${i % 2 ? '#5cb763' : '#6fc76d'}" stroke="#2e6b3a" stroke-width="3.5"/></g>`;
+  });
+  if (o.t === 'empty') leaves += [[-20,-10,30],[10,0,-20],[-4,20,80],[20,-24,-60]].map(([lx, ly, a]) => `<g transform="translate(${lx} ${ly}) rotate(${a})"><path d="M0 0 C16 -22 50 -22 70 0 C50 22 16 22 0 0Z" fill="#6fc76d" stroke="#2e6b3a" stroke-width="3.5"/></g>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <g fill="#3f8a48" stroke="#2e6b3a" stroke-width="4"><circle cx="-70" cy="26" r="64"/><circle cx="72" cy="24" r="66"/><circle cx="0" cy="-36" r="58"/><circle cx="0" cy="66" r="64"/></g>
+    ${occ(ctx, o, x, y, k, 0, -4, .74)}
+    ${leaves}
+  </g>`;
+}
+function doghouse(ctx, x, y, k, o){ // y = chão
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <rect x="-112" y="-170" width="224" height="170" fill="#ff8a78" stroke="${O}" stroke-width="5"/>
+    <path d="M-112 -130 H112 M-112 -90 H112 M-112 -50 H112" stroke="#e5705f" stroke-width="4"/>
+    <path d="M-56 0 V-84 A56 56 0 0 1 56 -84 V0Z" fill="#2d2440"/>
+    ${o.t === 'empty' ? `<path d="M-30 -14 h60 M-34 -20 a7 7 0 1 0 0 12 M34 -20 a7 7 0 1 1 0 12" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>` : ''}
+    ${occ(ctx, o, x, y, k, 0, -52, .62)}
+    <path d="M-56 0 V-84 A56 56 0 0 1 56 -84 V0" fill="none" stroke="${O}" stroke-width="6"/>
+    <path d="M-140 -160 L0 -262 L140 -160Z" fill="#0b55a1" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="-36" y="-170" width="72" height="24" rx="6" fill="#fff" stroke="${O}" stroke-width="3"/>
+    <text y="-152" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="17" fill="#1d2b45">TOBIAS</text>
+  </g>`;
+}
+
+/* ---------- Cenários ---------- */
+const BG = ['#e4f5ec', '#d7ebfb', '#b4e3ff'];
+const NAMES = ['A casa da Rafinha', 'A clínica ApexVet', 'O quintal ensolarado'];
+const rafaHit = ctx => `<circle class="rafa-hit" cx="${ctx.rp.x}" cy="${ctx.rp.y}" r="${ctx.rp.r}" fill="#000" fill-opacity="0"/>`;
+
+function casa(ctx){
+  const o = occupants(6);
+  return SVG('A casa da Rafinha', `
+  <defs>
+    <pattern id="wp" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 18l6 12-6 12-6-12z" fill="#cdebdd"/></pattern>
+    <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#2b3566"/><circle cx="10" cy="10" r="6" fill="#f39cba"/><circle cx="32" cy="16" r="5" fill="#f7f1e4"/><circle cx="18" cy="34" r="5" fill="#a9db8e"/><circle cx="40" cy="40" r="4" fill="#f7f1e4"/></pattern>
+    <pattern id="chk" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#f6efe0"/><rect width="40" height="40" fill="#e2d6bf"/><rect x="40" y="40" width="40" height="40" fill="#e2d6bf"/></pattern>
+    <pattern id="bks" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#ffffff"/><path d="M0 0H30V30" fill="none" stroke="#cfe3ef" stroke-width="3"/></pattern>
+  </defs>
+  <rect width="1300" height="470" fill="#e4f5ec"/><rect width="1300" height="470" fill="url(#wp)"/>
+  <rect x="1300" width="700" height="470" fill="#fff1cf"/>
+  <rect x="1320" y="236" width="400" height="90" fill="url(#bks)"/>
+  <rect y="458" width="1300" height="182" fill="#e8c48e"/>
+  <path d="M0 505H1300M0 556H1300M0 610H1300M180 458V505M520 505V556M760 458V505M330 556V610M880 556V610M1080 505V556" stroke="#d2a96d" stroke-width="3"/>
+  <rect x="1300" y="458" width="700" height="182" fill="url(#chk)"/>
+  <rect y="448" width="2000" height="14" fill="#fff"/>
+  <rect x="1290" width="20" height="462" fill="#fff"/>
+  <g transform="translate(70 60)">
+    <rect width="230" height="176" rx="10" fill="#bfe6ff" stroke="#fff" stroke-width="12"/>
+    <circle cx="170" cy="56" r="24" fill="#ffd23f"/>
+    <path d="M115 0V176M0 88H230" stroke="#fff" stroke-width="8"/>
+    <path class="curtain" d="M-22 -12H40C30 60 46 130 30 198H-22Z" fill="#ff8a78" stroke="${O}" stroke-width="4"/>
+    <path class="curtain c2" d="M252 -12H190C200 60 184 130 200 198H252Z" fill="#ff8a78" stroke="${O}" stroke-width="4"/>
+    <rect x="-34" y="-22" width="298" height="12" rx="6" fill="#a5643a"/>
+  </g>
+  <g transform="translate(650 76)"><rect width="140" height="108" rx="6" fill="#fff" stroke="#f0b440" stroke-width="8"/><g transform="translate(70 60) scale(1.3)" fill="#ff7b6b">${paw}</g></g>
+  <g><path d="M630 470V276" stroke="${O}" stroke-width="6"/><ellipse cx="630" cy="470" rx="34" ry="8" fill="${O}"/><path d="M588 276h84l-20-64h-44z" fill="#ffd23f" stroke="${O}" stroke-width="5" stroke-linejoin="round"/></g>
+  <ellipse cx="460" cy="588" rx="330" ry="44" fill="#c3b2f2"/><ellipse cx="460" cy="588" rx="290" ry="30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 10"/>
+  <g stroke="${O}" stroke-width="5" stroke-linejoin="round">
+    <rect x="110" y="250" width="470" height="130" rx="40" fill="#3f7fd6"/>
+    <path d="M128 468V448M562 468V448" stroke-width="10"/>
+    <rect x="110" y="392" width="470" height="58" rx="16" fill="#2f66b5"/>
+    <rect x="130" y="344" width="215" height="66" rx="22" fill="#4b8de2"/>
+    <rect x="345" y="344" width="215" height="66" rx="22" fill="#4b8de2"/>
+    <rect x="78" y="310" width="82" height="142" rx="34" fill="#3f7fd6"/>
+    <rect x="530" y="310" width="82" height="142" rx="34" fill="#3f7fd6"/>
+  </g>
+  ${actor(300, 282, .8, 'cat', catSleep(ORANGE), 'data-react="wiggle" data-bx="250" data-by="210"')}
+  <path d="M420 262 C460 236 548 238 596 300 C618 342 606 420 592 456 L522 456 C532 400 512 350 472 330 C444 316 422 300 420 262Z" fill="url(#dots)" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+  ${box(ctx, 800, 410, 1, o[0])}
+  <g stroke="${O}" stroke-width="5"><rect x="960" y="130" width="250" height="330" rx="6" fill="#c98f5a"/></g>
+  <g fill="#6b4a2e"><rect x="974" y="144" width="106" height="78"/><rect x="974" y="236" width="106" height="78"/><rect x="974" y="328" width="106" height="78"/><rect x="1094" y="144" width="102" height="78"/><rect x="1094" y="328" width="102" height="78"/></g>
+  <g stroke="${O}" stroke-width="3"><rect x="984" y="170" width="18" height="52" fill="#ffd23f"/><rect x="1004" y="160" width="22" height="62" fill="#0b55a1"/><rect x="1028" y="176" width="16" height="46" fill="#ff7b6b"/><rect x="1104" y="168" width="24" height="54" fill="#bdee9a"/><rect x="1130" y="160" width="18" height="62" fill="#b9a4f0"/>
+    <rect x="1110" y="350" width="70" height="56" rx="20" fill="#ff8a78"/><rect x="984" y="356" width="24" height="50" fill="#ffd23f"/><rect x="1010" y="346" width="20" height="60" fill="#2fb67a"/></g>
+  ${cubby(ctx, 1145, 274, 1, o[1])}
+  ${cubby(ctx, 1027, 274, .92, o[4])}
+  <path d="M960 228H1210M960 320H1210M960 412H1210" stroke="${O}" stroke-width="4"/>
+  ${basket(ctx, 1220, 492, 1, o[2])}
+  <g stroke="${O}" stroke-width="5">
+    <rect x="1320" y="322" width="420" height="22" rx="6" fill="#7fd3a8"/>
+    <rect x="1330" y="342" width="400" height="118" fill="#fff"/>
+    <path d="M1430 342V460M1530 342V460M1630 342V460" stroke-width="4"/>
+    <path d="M1400 300 q0 -30 30 -30 v30" fill="none" stroke="#8b98a8" stroke-width="8"/>
+    <rect x="1760" y="132" width="150" height="330" rx="14" fill="#f4f8fb"/>
+    <path d="M1760 250H1910M1780 180V220M1780 280V340" stroke-width="5"/>
+  </g>
+  ${actor(1835, 34, .5, 'cat', catSit(BLACK), 'data-react="boing" data-bx="1835" data-by="0"')}
+  ${box(ctx, 1368, 560, .5, o[5])}
+  ${tableCloth(ctx, 1560, 600, 1, o[3])}
+  ${actor(1945, 492, .55, 'cat', catSit(LOOK[1]), 'data-react="puff" data-bx="1940" data-by="430"')}
+  <g transform="translate(1262 458)"><path d="M-6 -10 C-30 -50 -24 -88 -2 -70 M4 -10 C16 -60 40 -70 36 -44" stroke="#3f9a52" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M-22 -12H22L16 0H-16Z" fill="#ff8a78" stroke="${O}" stroke-width="4"/></g>
+  ${rafaHit(ctx)}`);
+}
+
+function clinica(ctx){
+  const o = occupants(6);
+  return SVG('A clínica ApexVet', `
+  <defs><pattern id="tiles" width="80" height="50" patternUnits="userSpaceOnUse"><rect width="80" height="50" fill="#f1f8f4"/><path d="M0 0H80M0 0V50" stroke="#d4e8dd" stroke-width="3"/></pattern>
+  <clipPath id="win"><rect x="320" y="310" width="110" height="60" rx="12"/></clipPath></defs>
+  <rect width="2000" height="450" fill="#d7ebfb"/>
+  <rect y="300" width="2000" height="150" fill="#c3ead6"/><rect y="294" width="2000" height="10" fill="#fff"/>
+  <rect y="446" width="2000" height="194" fill="url(#tiles)"/><rect y="440" width="2000" height="10" fill="#9fd8bb"/>
+  <g transform="translate(500 66)"><rect x="-190" y="-40" width="380" height="80" rx="40" fill="#0b55a1" stroke="${O}" stroke-width="5"/>
+    <path d="M-150 -6h14v-14h12v14h14v12h-14v14h-12v-14h-14z" fill="#bdee9a"/>
+    <text x="16" y="14" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="40" fill="#fff">ApexVet</text></g>
+  <g transform="translate(400 96) scale(.86)"><rect width="150" height="170" rx="10" fill="#fff" stroke="${O}" stroke-width="4"/>
+    <path d="M75 92 C40 66 44 34 66 36 C72 36 75 42 75 42 C75 42 78 36 84 36 C106 34 110 66 75 92Z" fill="#ff7b6b"/>
+    <text x="75" y="126" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="20" fill="#0b55a1">VACINA</text>
+    <text x="75" y="150" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="20" fill="#4f9e2e">EM DIA!</text></g>
+  <g transform="translate(120 140)"><circle r="36" fill="#fff" stroke="${O}" stroke-width="5"/><path d="M0 0V-22M0 0L16 8" stroke="${O}" stroke-width="5" stroke-linecap="round"/></g>
+  <rect x="610" y="266" width="360" height="28" rx="10" fill="#7fd3a8" stroke="${O}" stroke-width="5"/>
+  <rect x="630" y="292" width="320" height="160" fill="#fff" stroke="${O}" stroke-width="5"/>
+  <rect x="632" y="350" width="316" height="26" fill="#9fe3c1"/>
+  <rect x="840" y="182" width="92" height="66" rx="8" fill="#2b3566" stroke="${O}" stroke-width="5"/><rect x="875" y="248" width="22" height="18" fill="#2b3566"/>
+  <path d="M690 266a20 20 0 0 1 40 0z" fill="#ffd23f" stroke="${O}" stroke-width="4"/><circle cx="710" cy="242" r="5" fill="${O}"/>
+  <g stroke="${O}" stroke-width="4"><rect x="50" y="300" width="420" height="16" rx="8" fill="#f6c443"/><rect x="50" y="330" width="420" height="16" rx="8" fill="#f6c443"/></g>
+  <path d="M80 400V446M440 400V446" stroke="${O}" stroke-width="9"/>
+  <rect x="40" y="376" width="440" height="24" rx="10" fill="#f6c443" stroke="${O}" stroke-width="5"/>
+  ${actor(150, 258, .6, 'cat', catSit(BLACK), 'data-react="boing" data-bx="150" data-by="190"')}
+  <path d="M332 300 q42 -44 86 0" stroke="${O}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <rect x="290" y="296" width="172" height="84" rx="18" fill="#5aa6e8" stroke="${O}" stroke-width="5"/>
+  <rect x="320" y="310" width="110" height="60" rx="12" fill="#22334f"/>
+  <g clip-path="url(#win)">${actor(375, 348, .44, 'cat', face(WHITE), 'data-react="puff" data-bx="375" data-by="270"')}</g>
+  <path d="M342 310V370M364 310V370M386 310V370M408 310V370" stroke="#cfe6fb" stroke-width="4" pointer-events="none"/>
+  <rect x="320" y="310" width="110" height="60" rx="12" fill="none" stroke="${O}" stroke-width="4" pointer-events="none"/>
+  <g transform="translate(560 442)"><path d="M-6 -10 C-40 -50 -30 -96 -2 -78 M4 -10 C20 -70 48 -84 46 -50" stroke="#3f9a52" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M-28 -12H28L20 36H-20Z" fill="#b9a4f0" stroke="${O}" stroke-width="5" stroke-linejoin="round"/></g>
+  <g transform="translate(490 582)"><rect x="-90" y="-22" width="180" height="28" rx="8" fill="#e8edf2" stroke="${O}" stroke-width="5"/>
+    <rect x="-46" y="-66" width="92" height="38" rx="8" fill="#2b3566" stroke="${O}" stroke-width="4"/>
+    <text y="-40" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="20" fill="#7fffb0">4,2 kg</text></g>
+  ${carrier(ctx, 790, 440, 1, o[0], '#b9a4f0', '#7f68cf')}
+  <g stroke="${O}" stroke-width="5"><rect x="1050" y="130" width="160" height="320" rx="8" fill="#7fb3e6"/><rect x="1080" y="160" width="100" height="80" rx="8" fill="#d7ebfb"/><circle cx="1185" cy="300" r="9" fill="#ffd23f"/></g>
+  <text x="1130" y="118" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="22" fill="#0b55a1">CONSULTÓRIO</text>
+  ${carrier(ctx, 1130, 462, .8, o[1], '#ffd23f', '#d9a514')}
+  <g stroke="${O}" stroke-width="5"><rect x="1270" y="60" width="16" height="390" fill="#c9d3dd"/><rect x="1474" y="60" width="16" height="390" fill="#c9d3dd"/><rect x="1262" y="220" width="236" height="14" rx="4" fill="#e8edf2"/><rect x="1262" y="330" width="236" height="14" rx="4" fill="#e8edf2"/></g>
+  <g stroke="${O}" stroke-width="3"><rect x="1296" y="290" width="40" height="40" rx="6" fill="#fff"/><rect x="1344" y="280" width="30" height="50" rx="6" fill="#7fd3a8"/><rect x="1400" y="296" width="60" height="34" rx="10" fill="#ff8a78"/></g>
+  ${carrier(ctx, 1380, 124, .56, o[2], '#9fe3c1', '#4f9e2e')}
+  ${carrier(ctx, 1380, 356, .5, o[4], '#b9a4f0', '#7f68cf')}
+  <path d="M1700 0V110" stroke="${O}" stroke-width="5"/><path d="M1650 110h100l-20 40h-60z" fill="#ffd23f" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+  <g stroke="${O}" stroke-width="5"><rect x="1540" y="420" width="320" height="22" rx="8" fill="#dfe7ee"/><path d="M1570 442V600M1830 442V600" stroke-width="10"/></g>
+  ${carrier(ctx, 1630, 300, .7, o[3], '#ff8a78', '#d4594a')}
+  ${actor(1790, 281, .7, 'cat', catSit(LOOK[2]), 'data-react="wiggle" data-bx="1790" data-by="210"')}
+  <g transform="translate(1930 120)"><rect x="-56" y="0" width="112" height="140" rx="10" fill="#fff" stroke="${O}" stroke-width="4"/><g transform="translate(0 56) scale(1.4)" fill="#0b55a1">${paw}</g><text y="118" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="17" fill="#4f9e2e">AMOR PET</text></g>
+  ${carrier(ctx, 1925, 497, .6, o[5], '#7fc8f5', '#3f86c4')}
+  ${rafaHit(ctx)}`);
+}
+
+function quintal(ctx){
+  const o = occupants(6);
+  let fence = '';
+  for (let x = -10; x < 2000; x += 56) fence += `<path d="M${x} 400V258l22-24 22 24V400Z"/>`;
+  let rays = '';
+  for (let a = 0; a < 360; a += 30) rays += `<path d="M0 -62V-84" transform="rotate(${a})"/>`;
+  const pot = (x, y, s, flower) => `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-10 -72 C-40 -120 -20 -160 0 -130 C20 -170 50 -130 14 -72" fill="#5cb763" stroke="#2e6b3a" stroke-width="4"/>
+    <circle cx="-14" cy="-128" r="12" fill="${flower}" stroke="${O}" stroke-width="3"/><circle cx="20" cy="-140" r="12" fill="${flower}" stroke="${O}" stroke-width="3"/>
+    <path d="M-44 -60H44L34 0H-34Z" fill="#d9774a" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><rect x="-52" y="-76" width="104" height="20" rx="6" fill="#e58a5c" stroke="${O}" stroke-width="5"/></g>`;
+  return SVG('O quintal ensolarado', `
+  <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6ff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs>
+  <rect width="2000" height="640" fill="url(#skyg)"/>
+  <g transform="translate(1880 96)"><g class="rays" stroke="#f0a92a" stroke-width="7" stroke-linecap="round">${rays}</g><circle r="48" fill="#ffd23f" stroke="#f0a92a" stroke-width="5"/></g>
+  <g class="cloud" fill="#fff"><ellipse cx="160" cy="90" rx="60" ry="26"/><ellipse cx="200" cy="74" rx="44" ry="30"/><ellipse cx="900" cy="60" rx="50" ry="20"/><ellipse cx="932" cy="48" rx="34" ry="22"/><ellipse cx="1420" cy="100" rx="64" ry="24"/><ellipse cx="1460" cy="84" rx="40" ry="26"/></g>
+  <path d="M0 290 Q200 210 420 280 T1000 260 T1500 270 T2000 250 V400 H0Z" fill="#bfe8a5"/>
+  <g fill="#f8e7c6" stroke="#c9a979" stroke-width="3">${fence}</g>
+  <rect y="290" width="2000" height="14" fill="#e9d2a6"/><rect y="356" width="2000" height="14" fill="#e9d2a6"/>
+  <path d="M0 392 Q250 372 500 390 T1000 384 T1500 390 T2000 380 V640 H0Z" fill="#8ed07a"/>
+  <path d="M0 480 Q300 456 600 478 T1200 470 T2000 466 V640H0Z" fill="#7cc46a"/>
+  <rect x="612" y="170" width="44" height="300" rx="10" fill="#9a6a3c" stroke="${O}" stroke-width="5"/>
+  <path d="M650 250 L780 230" stroke="${O}" stroke-width="20" stroke-linecap="round"/><path d="M650 250 L780 230" stroke="#9a6a3c" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#4fae58" stroke="#2e6b3a" stroke-width="5"><circle cx="560" cy="150" r="80"/><circle cx="700" cy="140" r="86"/><circle cx="630" cy="80" r="80"/></g>
+  <g fill="#ff7b6b"><circle cx="590" cy="120" r="9"/><circle cx="690" cy="90" r="9"/><circle cx="730" cy="170" r="9"/></g>
+  ${bush(ctx, 520, 178, .6, o[5])}
+  ${actor(760, 131, .5, 'cat', catSit(BLACK), 'data-react="boing" data-bx="760" data-by="85"')}
+  ${bush(ctx, 300, 452, 1, o[0])}
+  ${actor(520, 398, .58, 'cat', catSit(CALICO), 'data-react="wiggle" data-bx="520" data-by="335"')}
+  ${bush(ctx, 700, 545, .65, o[4])}
+  <g transform="translate(820 590)"><path d="M38 -30 L84 -64" stroke="${O}" stroke-width="15" stroke-linecap="round"/><path d="M38 -30 L84 -64" stroke="#ffd23f" stroke-width="8" stroke-linecap="round"/><path d="M-30 -50 Q0 -90 30 -50" stroke="${O}" stroke-width="8" fill="none"/><rect x="-42" y="-52" width="84" height="58" rx="14" fill="#ffd23f" stroke="${O}" stroke-width="5"/></g>
+  ${bush(ctx, 1040, 470, 1, o[1])}
+  ${actor(1230, 400, .58, 'cat', catSit(LOOK[3]), 'data-react="puff" data-bx="1230" data-by="335"')}
+  ${doghouse(ctx, 1450, 600, 1, o[2])}
+  ${pot(1630, 590, .75, '#ff7b6b')}${pot(1700, 604, .6, '#b9a4f0')}
+  ${bush(ctx, 1840, 462, 1, o[3])}
+  ${actor(1965, 400, .5, 'cat', catSit(GREY), 'data-react="puff" data-bx="1940" data-by="345"')}
+  <g transform="translate(1100 250)"><g class="fly"><g class="wing"><path d="M0 0 C-20 -26 -34 -6 -26 8 C-16 18 -4 8 0 0Z" fill="#b9a4f0" stroke="${O}" stroke-width="3"/></g><g class="wing w2"><path d="M0 0 C20 -26 34 -6 26 8 C16 18 4 8 0 0Z" fill="#b9a4f0" stroke="${O}" stroke-width="3"/></g></g></g>
+  <path d="M40 640 l10 -34 l8 34 M140 640 l12 -40 l6 40 M620 640 l10 -30 l10 30 M960 640 l8 -36 l10 36 M1300 640 l10 -34 l8 34 M1600 640 l12 -40 l6 40" fill="#5aa94e"/>
+  ${rafaHit(ctx)}`);
+}
+
+/* ---------- Sons (Web Audio, sem arquivos) ---------- */
+let AC = null;
+function ac(){
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+  return AC;
+}
+function meow(pitch = 1){
+  const a = ac(); if (!a) return; const t = a.currentTime;
+  const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(520*pitch, t); o.frequency.linearRampToValueAtTime(840*pitch, t+.13);
+  o.frequency.linearRampToValueAtTime(620*pitch, t+.32); o.frequency.linearRampToValueAtTime(430*pitch, t+.5);
+  f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1900, t+.15); f.frequency.linearRampToValueAtTime(700, t+.5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t+.05); g.gain.setValueAtTime(.4, t+.3); g.gain.exponentialRampToValueAtTime(.001, t+.56);
+  o.connect(f); f.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.6);
+}
+function boing(){
+  const a = ac(); if (!a) return; const t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(160, t+.28);
+  g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t+.32);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.34);
+}
+function purr(){
+  const a = ac(); if (!a) return; const t = a.currentTime, d = 1.4;
+  const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  o.type = 'sawtooth'; o.frequency.value = 58; f.type = 'lowpass'; f.frequency.value = 320;
+  lfo.type = 'square'; lfo.frequency.value = 24; lg.gain.value = .12;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t+.2); g.gain.setValueAtTime(.16, t+d-.3); g.gain.linearRampToValueAtTime(0, t+d);
+  lfo.connect(lg); lg.connect(g.gain); o.connect(f); f.connect(g); g.connect(a.destination);
+  o.start(t); lfo.start(t); o.stop(t+d); lfo.stop(t+d);
+}
+function fanfare(){
+  const a = ac(); if (!a) return; const t = a.currentTime;
+  [523, 659, 784, 1047, 784, 1047].forEach((fr, i) => {
+    const o = a.createOscillator(), g = a.createGain(), s = t + i*.12, d = i === 5 ? .6 : .14;
+    o.type = 'triangle'; o.frequency.value = fr;
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.28, s+.02); g.gain.exponentialRampToValueAtTime(.001, s+d);
+    o.connect(g); g.connect(a.destination); o.start(s); o.stop(s+d+.02);
+  });
+}
+
+/* ---------- Estado ---------- */
+const st = {scene:0, busy:false, pets:0, t0:0, hintT:null, hint2T:null, toastT:null, purrT:null, timers:[], rp:[], pan:0, W:0, H:0, top:0};
+const later = (fn, ms) => { const id = setTimeout(fn, ms); st.timers.push(id); return id; };
+const screens = ['start', 'game', 'pet', 'prize'];
+function show(id){ screens.forEach(s => { $('#' + s).hidden = s !== id; }); }
+
+function buildScenes(){
+  const html = [casa, clinica, quintal].map((fn, i) => { const ctx = {}; const s = fn(ctx); st.rp[i] = ctx.rp; return `<div class="scene" data-i="${i}">${s}</div>`; });
+  $('#stage').innerHTML = html.join('');
+  layout();
+}
+function sceneEl(i){ return $(`.scene[data-i="${i}"]`); }
+function svgEl(scene){ return scene.querySelector('svg'); }
+
+/* ---------- Câmera: o cenário é mais largo que a tela e a pessoa arrasta para explorar ---------- */
+function layout(){
+  const vw = innerWidth, vh = innerHeight;
+  st.H = Math.min(vh, vw * .9); st.W = st.H * WW / WH; st.top = (vh - st.H) / 2;
+  document.querySelectorAll('.scene svg').forEach(s => { s.style.width = st.W + 'px'; s.style.height = st.H + 'px'; });
+  document.querySelectorAll('.scene').forEach(sc => { if (+sc.dataset.i !== st.scene) applyPan(svgEl(sc), 0); });
+  setPan(st.pan);
+}
+function clampPan(p){ return st.W <= innerWidth ? (innerWidth - st.W) / 2 : Math.max(innerWidth - st.W, Math.min(0, p)); }
+function applyPan(svg, p){ svg.style.transform = `translate(${clampPan(p)}px, ${st.top}px)`; }
+function setPan(p, smooth){
+  const sc = sceneEl(st.scene); if (!sc) return;
+  const svg = svgEl(sc); if (svg.classList.contains('zoom')) return;
+  st.pan = clampPan(p);
+  if (smooth){ svg.classList.add('smooth'); later(() => svg.classList.remove('smooth'), 480); }
+  svg.style.transform = `translate(${st.pan}px, ${st.top}px)`;
+  const scroll = st.W > innerWidth + 2;
+  $('#panL').classList.toggle('off', !scroll || st.pan >= -2);
+  $('#panR').classList.toggle('off', !scroll || st.pan <= innerWidth - st.W + 2);
+}
+const toScreenX = x => st.pan + x * st.W / WW;
+
+function goScene(i, instant){
+  const prev = sceneEl(st.scene), next = sceneEl(i);
+  if (instant){ document.querySelectorAll('.scene').forEach(s => s.classList.add('instant')); }
+  if (prev && prev !== next){ prev.classList.remove('active'); prev.classList.add('leave'); later(() => prev.classList.remove('leave'), 800); }
+  next.classList.add('active');
+  if (instant) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.scene').forEach(s => s.classList.remove('instant'))));
+  st.scene = i; st.busy = false;
+  setPan(0);
+  $('#game').style.backgroundColor = BG[i];
+  $('#progress').textContent = `🐾 ${i+1}/3`;
+  const lv = $('#level');
+  $('#levelNum').textContent = `FASE ${i+1} DE 3`; $('#levelName').textContent = NAMES[i];
+  lv.classList.remove('show'); void lv.offsetWidth; later(() => lv.classList.add('show'), instant ? 150 : 600);
+  const t = $('#toast'); t.textContent = 'Arraste para os lados e explore ↔'; t.classList.remove('off');
+  clearTimeout(st.toastT); st.toastT = later(() => t.classList.add('off'), 5000);
+  clearTimeout(st.hintT); clearTimeout(st.hint2T);
+}
+/* Dica forte: brilho em volta dela e a seta do lado certo pisca */
+function strongHint(i){
+  if (st.busy || st.scene !== i) return;
+  const p = st.rp[i], svg = svgEl(sceneEl(i));
+  addSVG(svg, `<circle class="glowring" cx="${p.x}" cy="${p.y}" r="${p.r + 18}" fill="none" stroke="#ffd23f" stroke-width="10"/>`);
+  const sx = toScreenX(p.x);
+  if (sx < 0) $('#panL').classList.add('pulse'); else if (sx > innerWidth) $('#panR').classList.add('pulse');
+  const t = $('#toast'); t.textContent = 'Dica: procure o brilho ✨'; t.classList.remove('off');
+  clearTimeout(st.toastT); st.toastT = later(() => t.classList.add('off'), 4000);
+}
+
+function blink(el, times = 2){
+  const f = el.querySelector('.face');
+  for (let k = 0; k < times; k++){ later(() => f.classList.add('closed'), k*320); later(() => f.classList.remove('closed'), k*320 + 170); }
+}
+function addSVG(svg, markup){
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = markup; svg.appendChild(g); return g;
+}
+function sparkle(svg, p){
+  let m = '';
+  for (let k = 0; k < 10; k++){
+    const a = k / 10 * Math.PI * 2, d = 90 + (k % 3) * 20;
+    const col = ['#ffd23f', '#ff7b6b', '#fff', '#bdee9a'][k % 4];
+    m += `<path class="spark" style="--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d).toFixed(0)}px" transform="translate(${p.x} ${p.y})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="${col}" stroke="${O}" stroke-width="2"/>`;
+  }
+  const g = addSVG(svg, m); later(() => g.remove(), 900);
+}
+function pawTrail(svg, p){
+  const tx = Math.min(WW + 40, p.x + 420), ty = 610, ang = Math.atan2(ty - p.y, tx - p.x), dist = Math.hypot(tx - p.x, ty - p.y);
+  const n = Math.max(5, Math.floor((dist - 60) / 62));
+  let m = '';
+  for (let k = 0; k < n; k++){
+    const along = 70 + k * ((dist - 70) / n), side = k % 2 ? 13 : -13;
+    const x = p.x + Math.cos(ang)*along - Math.sin(ang)*side, y = p.y + 40 + Math.sin(ang)*along + Math.cos(ang)*side;
+    m += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(ang*180/Math.PI + 90).toFixed(0)}) scale(.9)"><g class="paw-print" style="animation-delay:${k*0.13}s" fill="#5a4636">${paw}</g></g>`;
+  }
+  addSVG(svg, m);
+  return n * 130 + 250;
+}
+function popText(txt){
+  const p = $('#pop'); p.textContent = txt; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show');
+}
+
+function foundRafa(){
+  if (st.busy) return; st.busy = true;
+  clearTimeout(st.hintT); clearTimeout(st.hint2T);
+  $('#panL').classList.remove('pulse'); $('#panR').classList.remove('pulse');
+  const i = st.scene, scene = sceneEl(i), svg = svgEl(scene), rafa = scene.querySelector('.rafa'), p = st.rp[i];
+  scene.querySelectorAll('.glowring').forEach(g => g.remove());
+  rafa.classList.remove('hint'); rafa.classList.add('found');
+  $('#toast').classList.add('off');
+  blink(rafa); meow(1 + i * .06); sparkle(svg, p);
+  $('#progress').textContent = `🐾 ${i+1}/3 ✓`;
+  if (i < 2){
+    popText(i === 0 ? 'Achou! 🐾' : 'Isso aí! 🐾');
+    const walk = pawTrail(svg, p);
+    if (i === 1){
+      later(() => { $('#ficha').hidden = false; }, 500);
+      later(() => { $('#ficha').hidden = true; goScene(2); }, Math.max(walk, 2300));
+    } else {
+      later(() => goScene(1), walk + 150);
+    }
+  } else {
+    popText('Achou as 3! 🎉');
+    later(() => {
+      const k = st.H / WH, s = 3.2;
+      svg.classList.add('zoom');
+      svg.style.transform = `translate(${innerWidth/2 - p.x*k*s}px, ${innerHeight/2 - p.y*k*s}px) scale(${s})`;
+    }, 700);
+    later(startPet, 1750);
+  }
+}
+const lines = ['Não sou eu! 😼', 'Miau? Errou!', 'Eu sou outro gato!', 'Tenta de novo!', 'Aqui não!', 'Quase!'];
+let lineIx = 0;
+function wrongCat(el){
+  if (st.busy) return;
+  const r = el.dataset.react;
+  el.classList.remove(r); void el.getBBox(); el.classList.add(r);
+  later(() => el.classList.remove(r), 650);
+  boing();
+  const txt = lines[lineIx++ % lines.length], w = txt.length * 13 + 30;
+  const x = +el.dataset.bx, y = +el.dataset.by, svg = el.ownerSVGElement;
+  const bx = Math.min(Math.max(x - w/2, 6), WW - 6 - w), by = Math.max(y, 52);
+  const g = addSVG(svg, `<g class="bubble"><rect x="${bx}" y="${by-46}" width="${w}" height="46" rx="23" fill="#fff" stroke="${O}" stroke-width="4"/><text x="${bx + w/2}" y="${by-15}" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="22" fill="#1d2b45">${txt}</text></g>`);
+  later(() => g.remove(), 1550);
+}
+
+/* Arrastar = explorar; tocar sem arrastar = escolher um gato */
+let drag = null;
+const stage = $('#stage');
+stage.addEventListener('pointerdown', e => {
+  drag = {x:e.clientX, pan:st.pan, moved:0, target:e.target};
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx));
+  if (drag.moved > 8) setPan(drag.pan + dx);
+});
+const endDrag = e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved > 12 || e.type === 'pointercancel') return;
+  if (d.target.closest('.rafa-hit, .rafa')) return foundRafa();
+  const cat = d.target.closest('.actor.cat');
+  if (cat) wrongCat(cat);
+};
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('wheel', e => { e.preventDefault(); setPan(st.pan - (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)); }, {passive:false});
+$('#panL').addEventListener('click', () => { $('#panL').classList.remove('pulse'); setPan(st.pan + innerWidth * .6, true); });
+$('#panR').addEventListener('click', () => { $('#panR').classList.remove('pulse'); setPan(st.pan - innerWidth * .6, true); });
+addEventListener('keydown', e => { if ($('#game').hidden) return; if (e.key === 'ArrowLeft') setPan(st.pan + 200, true); if (e.key === 'ArrowRight') setPan(st.pan - 200, true); });
+addEventListener('resize', () => { if (!sceneEl(st.scene) || svgEl(sceneEl(st.scene)).classList.contains('zoom')) return; layout(); });
+
+/* ---------- Carinho ---------- */
+const heartSVG = '<svg viewBox="0 0 100 92"><path d="M50 86 C10 58 2 34 14 18 C26 2 46 8 50 24 C54 8 74 2 86 18 C98 34 90 58 50 86Z"/></svg>';
+function buildPet(){
+  $('#petSvg').innerHTML = `
+    <ellipse cy="140" rx="100" ry="80" fill="${RAFA.fur}" stroke="${O}" stroke-width="5"/>
+    <path d="M-60 112 Q-50 90 -40 112 M40 112 Q50 90 60 112 M-20 120 Q-10 100 0 120" stroke="${RAFA.stripe}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cy="112" rx="40" ry="44" fill="${RAFA.muzzle}"/>
+    <path d="M-52 58 Q0 92 52 58" stroke="${O}" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M-52 58 Q0 92 52 58" stroke="#2f8ff0" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <rect x="-9" y="68" width="18" height="12" rx="3" fill="#7cc0ff" stroke="${O}" stroke-width="2.5"/>
+    ${face(RAFA)}`;
+  $('#hearts').innerHTML = heartSVG.repeat(3);
+  $('#petFace').className = 'pet-face';
+  $('#petMsg').textContent = 'Deslize o dedo na cabecinha dela';
+}
+function startPet(){
+  st.pets = 0; buildPet(); show('pet');
+}
+let down = false, acc = 0, last = null, counted = false, lastPet = 0, lastHeart = 0;
+const pf = $('#petFace');
+pf.addEventListener('pointerdown', e => {
+  down = true; acc = 0; counted = false; last = {x:e.clientX, y:e.clientY};
+  try { pf.setPointerCapture(e.pointerId); } catch (_) {}
+  miniHeart(e.clientX, e.clientY);
+});
+pf.addEventListener('pointermove', e => {
+  if (!last){ last = {x:e.clientX, y:e.clientY}; return; }
+  const d = Math.hypot(e.clientX - last.x, e.clientY - last.y); last = {x:e.clientX, y:e.clientY};
+  if (down) acc += d; else if (e.pointerType === 'mouse') acc += d * .5; else return;
+  if (performance.now() - lastHeart > 110){ miniHeart(e.clientX, e.clientY); lastHeart = performance.now(); }
+  if (acc > 170){ acc = 0; counted = true; pet(); }
+});
+const endPress = () => { if (down && !counted) pet(); down = false; acc = 0; };
+pf.addEventListener('pointerup', endPress);
+pf.addEventListener('pointercancel', () => { down = false; acc = 0; });
+pf.addEventListener('pointerleave', () => { if (!down) last = null; });
+function miniHeart(x, y){
+  if ($('#pet').hidden) return;
+  const h = document.createElement('div'); h.className = 'mini-heart'; h.textContent = '💗';
+  h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h);
+  setTimeout(() => h.remove(), 950);
+}
+function pet(){
+  const now = performance.now();
+  if (now - lastPet < 450 || st.pets >= 3 || $('#pet').hidden) return;
+  lastPet = now; st.pets++;
+  const hs = $('#hearts').children; hs[st.pets - 1].classList.add('on');
+  const f = $('#petSvg .face');
+  if (st.pets === 1){
+    f.classList.add('closed'); meow(1.15);
+    $('#petMsg').textContent = 'Que delícia… mais um!';
+  } else if (st.pets === 2){
+    pf.classList.add('purr'); purr(); st.purrT = setInterval(purr, 1300);
+    $('#petMsg').textContent = 'Rrrrr… ela tá ronronando!';
+  } else {
+    $('#petMsg').textContent = 'Ela quer te dar um beijinho!';
+    later(() => { pf.classList.remove('purr'); pf.classList.add('nuzzle'); }, 350);
+    later(() => { $('#closeupCap').hidden = false; meow(1.25); }, 1000);
+    later(win, 2800);
+  }
+}
+
+/* ---------- Prêmio ---------- */
+let confRAF = 0;
+function confetti(){
+  const c = $('#confetti'), x = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+  const cols = ['#1f6fd1', '#9fe3c1', '#ffd23f', '#ff7b6b', '#b9a4f0', '#ffffff'];
+  const P = [];
+  const burst = (n, ox) => { for (let i = 0; i < n; i++) P.push({x:ox, y:H*.42, vx:(Math.random()-.5)*26*dpr, vy:(-Math.random()*24-10)*dpr, r:(8+Math.random()*9)*dpr, a:Math.random()*6, va:(Math.random()-.5)*.35, c:cols[i % cols.length]}); };
+  burst(140, W/2); setTimeout(() => { burst(80, W*.2); burst(80, W*.8); }, 600);
+  cancelAnimationFrame(confRAF);
+  const t0 = performance.now();
+  (function f(t){
+    x.clearRect(0, 0, W, H); let alive = 0;
+    for (const p of P){
+      p.vy += .5*dpr; p.vx *= .985; p.vy = Math.min(p.vy, 7*dpr); p.x += p.vx; p.y += p.vy; p.a += p.va;
+      if (p.y < H + 40){ alive++; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); x.restore(); }
+    }
+    if (alive || t - t0 < 800) confRAF = requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+  })(t0);
+}
+function stopConfetti(){ cancelAnimationFrame(confRAF); const c = $('#confetti'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+function win(){
+  clearInterval(st.purrT);
+  $('#closeupCap').hidden = true;
+  const secs = Math.round((performance.now() - st.t0) / 1000);
+  $('#time').textContent = `Você encontrou a Rafinha em ${secs} segundos`;
+  show('prize'); fanfare(); confetti();
+}
+
+/* ---------- Início / reinício ---------- */
+function reset(){
+  st.timers.forEach(clearTimeout); st.timers = []; clearTimeout(st.hintT); clearTimeout(st.hint2T); clearInterval(st.purrT);
+  stopConfetti();
+  $('#closeupCap').hidden = true; $('#ficha').hidden = true;
+  $('#pop').classList.remove('show'); $('#level').classList.remove('show');
+  $('#panL').classList.remove('pulse'); $('#panR').classList.remove('pulse');
+  st.scene = 0; st.busy = false; st.pets = 0; st.pan = 0; drag = null;
+  buildScenes();
+}
+function startGame(){
+  reset(); ac();
+  try { const r = document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (_) {}
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (_) {}
+  st.t0 = performance.now();
+  show('game');
+  layout();
+  goScene(0, true);
+}
+const sb = $('#startBtn');
+sb.addEventListener('pointerdown', () => sb.classList.add('pressed'));
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => sb.addEventListener(ev, () => sb.classList.remove('pressed')));
+sb.addEventListener('click', () => setTimeout(startGame, 90));
+$('#nextBtn').addEventListener('click', () => { reset(); show('start'); });
+['#restart1', '#restart2'].forEach(s => $(s).addEventListener('click', () => { reset(); show('start'); }));
+
+document.querySelectorAll('.mini-rafa').forEach(s => { s.innerHTML = face(RAFA); });
+buildScenes();
+})();
+</script>
+
+</body>
+</html>
